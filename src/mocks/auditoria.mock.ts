@@ -1,0 +1,462 @@
+// ─── Mock de entradas de auditoria ───────────────────────────────────────────
+// 55 entradas realistas cobrindo login, aprovações, edições, etc.
+
+export type AuditoriaAcao =
+  | 'login' | 'logout'
+  | 'cotacao.aprovar' | 'cotacao.recusar' | 'cotacao.solicitar_complemento'
+  | 'sinistro.aprovar' | 'sinistro.pagar' | 'sinistro.negar'
+  | 'apolice.emitir' | 'apolice.cancelar' | 'apolice.endosso'
+  | 'usuario.criar' | 'usuario.editar' | 'usuario.permissao' | 'usuario.desativar'
+  | 'produto.criar' | 'produto.editar' | 'produto.cobertura'
+  | 'corretora.editar' | 'corretora.desativar'
+  | 'regra.criar' | 'regra.editar' | 'regra.desativar'
+  | 'segurado.criar' | 'segurado.editar'
+  | 'relatorio.exportar'
+  | 'config.editar'
+
+export type AuditoriaEntidade =
+  | 'Cotação' | 'Sinistro' | 'Apólice' | 'Usuário' | 'Produto'
+  | 'Corretora' | 'Regra' | 'Segurado' | 'Relatório' | 'Config' | 'Sistema'
+
+export interface AuditoriaEntry {
+  id: string
+  ts: string            // ISO datetime
+  usuarioId: string
+  usuarioNome: string
+  usuarioRole: string
+  acao: AuditoriaAcao
+  entidade: AuditoriaEntidade
+  entidadeId?: string
+  entidadeDesc: string  // ex: "Cotação #20290"
+  detalhes?: string     // texto livre
+  ip: string
+}
+
+export const MOCK_AUDITORIA: readonly AuditoriaEntry[] = [
+  {
+    id: 'aud-001',
+    ts: '2025-07-10T08:02:11Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão iniciada',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-002',
+    ts: '2025-07-10T08:05:30Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão iniciada',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-003',
+    ts: '2025-07-10T08:11:44Z',
+    usuarioId: 'usr-001', usuarioNome: 'Gean Moreira', usuarioRole: 'corretor',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão iniciada',
+    ip: '201.7.44.182',
+  },
+  {
+    id: 'aud-004',
+    ts: '2025-07-10T08:15:02Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'cotacao.aprovar', entidade: 'Cotação', entidadeId: 'cot-003', entidadeDesc: 'Cotação #20295',
+    detalhes: 'Aprovada sem agravo. Prêmio: R$ 55.200',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-005',
+    ts: '2025-07-10T08:28:17Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'cotacao.solicitar_complemento', entidade: 'Cotação', entidadeId: 'cot-002', entidadeDesc: 'Cotação #20290',
+    detalhes: 'Motivo: CNAE de risco elevado — solicitar documentação adicional de segurança',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-006',
+    ts: '2025-07-10T09:00:55Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'usuario.criar', entidade: 'Usuário', entidadeId: 'usr-new-1', entidadeDesc: 'Usuário: Fernanda Costa',
+    detalhes: 'Role: corretor | Corretora: Intact Corretores',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-007',
+    ts: '2025-07-10T09:12:33Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'usuario.permissao', entidade: 'Usuário', entidadeId: 'usr-003', entidadeDesc: 'Usuário: Ricardo Fontes',
+    detalhes: 'Adicionado: cotacao.visualizar_todas | Removido: —',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-008',
+    ts: '2025-07-10T09:30:01Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'sinistro.aprovar', entidade: 'Sinistro', entidadeId: 'sin-002', entidadeDesc: 'Sinistro #202502',
+    detalhes: 'Sinistro aprovado para pagamento. Reserva: R$ 38.000',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-009',
+    ts: '2025-07-10T09:45:22Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'sinistro.pagar', entidade: 'Sinistro', entidadeId: 'sin-002', entidadeDesc: 'Sinistro #202502',
+    detalhes: 'Pagamento autorizado. Valor final: R$ 36.500',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-010',
+    ts: '2025-07-10T10:02:44Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'produto.criar', entidade: 'Produto', entidadeId: 'prd-new-1', entidadeDesc: 'Produto: Vida em Grupo Executivo',
+    detalhes: 'Ramo: Vida | Coberturas: Morte, Invalidez Permanente',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-011',
+    ts: '2025-07-10T10:15:08Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'regra.criar', entidade: 'Regra', entidadeId: 'reg-new-1', entidadeDesc: 'Regra: Aprovação manual acima de R$ 100k',
+    detalhes: 'Condição: premioEstimado > 100000 | Ação: exigir_aprovacao_backoffice | Prioridade: 10',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-012',
+    ts: '2025-07-10T10:33:00Z',
+    usuarioId: 'usr-001', usuarioNome: 'Gean Moreira', usuarioRole: 'corretor',
+    acao: 'cotacao.aprovar', entidade: 'Cotação', entidadeId: 'cot-001', entidadeDesc: 'Cotação #20281',
+    detalhes: 'Emissão de proposta PROP-43',
+    ip: '201.7.44.182',
+  },
+  {
+    id: 'aud-013',
+    ts: '2025-07-10T10:55:12Z',
+    usuarioId: 'usr-001', usuarioNome: 'Gean Moreira', usuarioRole: 'corretor',
+    acao: 'segurado.criar', entidade: 'Segurado', entidadeId: 'seg-new-1', entidadeDesc: 'Segurado: Novo Cliente Ltda',
+    detalhes: 'CNPJ: 22.333.444/0001-55 | Tipo: PJ',
+    ip: '201.7.44.182',
+  },
+  {
+    id: 'aud-014',
+    ts: '2025-07-10T11:05:44Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'cotacao.recusar', entidade: 'Cotação', entidadeId: 'cot-005', entidadeDesc: 'Cotação #20305',
+    detalhes: 'Motivo: CNAE não aceito pela seguradora — atividade de alto risco não coberta',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-015',
+    ts: '2025-07-10T11:22:30Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'corretora.editar', entidade: 'Corretora', entidadeId: 'cor-001', entidadeDesc: 'Corretora: Intact Corretores',
+    detalhes: 'Comissão alterada: 22% → 25%',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-016',
+    ts: '2025-07-10T11:40:01Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'apolice.endosso', entidade: 'Apólice', entidadeId: 'apl-002', entidadeDesc: 'Apólice #202802',
+    detalhes: 'Endosso de alteração: aumento de LMI de R$2M para R$2,5M',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-017',
+    ts: '2025-07-10T12:00:00Z',
+    usuarioId: 'usr-001', usuarioNome: 'Gean Moreira', usuarioRole: 'corretor',
+    acao: 'logout', entidade: 'Sistema', entidadeDesc: 'Sessão encerrada',
+    ip: '201.7.44.182',
+  },
+  {
+    id: 'aud-018',
+    ts: '2025-07-10T12:10:55Z',
+    usuarioId: 'usr-002', usuarioNome: 'Priscila Amaral', usuarioRole: 'corretor',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão iniciada',
+    ip: '189.104.22.33',
+  },
+  {
+    id: 'aud-019',
+    ts: '2025-07-10T12:22:18Z',
+    usuarioId: 'usr-002', usuarioNome: 'Priscila Amaral', usuarioRole: 'corretor',
+    acao: 'sinistro.aprovar', entidade: 'Sinistro', entidadeId: 'sin-001', entidadeDesc: 'Sinistro #202501',
+    detalhes: 'Aviso de sinistro registrado pelo corretor',
+    ip: '189.104.22.33',
+  },
+  {
+    id: 'aud-020',
+    ts: '2025-07-10T13:05:44Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'produto.cobertura', entidade: 'Produto', entidadeId: 'prd-001', entidadeDesc: 'Produto: RC Ambiental',
+    detalhes: 'Cobertura adicionada: Poluição Acidental Gradual',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-021',
+    ts: '2025-07-10T13:20:00Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'relatorio.exportar', entidade: 'Relatório', entidadeDesc: 'Relatório Operacional — Julho 2025',
+    detalhes: 'Período: últimos 30 dias | Formato: simulado',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-022',
+    ts: '2025-07-10T13:45:11Z',
+    usuarioId: 'usr-003', usuarioNome: 'Ricardo Fontes', usuarioRole: 'corretor',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão iniciada',
+    ip: '177.55.12.201',
+  },
+  {
+    id: 'aud-023',
+    ts: '2025-07-10T14:00:22Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'usuario.editar', entidade: 'Usuário', entidadeId: 'usr-002', entidadeDesc: 'Usuário: Priscila Amaral',
+    detalhes: 'Email atualizado: priscila@intactseguros.com.br → priscila.amaral@intactseguros.com.br',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-024',
+    ts: '2025-07-10T14:22:33Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'sinistro.negar', entidade: 'Sinistro', entidadeId: 'sin-004', entidadeDesc: 'Sinistro #202504',
+    detalhes: 'Motivo: Sinistro causado por dolo comprovado — não coberto pela apólice vigente',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-025',
+    ts: '2025-07-10T14:45:00Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'regra.editar', entidade: 'Regra', entidadeId: 'reg-001', entidadeDesc: 'Regra: Agravo automático CNAE risco',
+    detalhes: 'Percentual de agravo: 15% → 20%',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-026',
+    ts: '2025-07-10T15:00:18Z',
+    usuarioId: 'usr-001', usuarioNome: 'Gean Moreira', usuarioRole: 'corretor',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão retomada',
+    ip: '201.7.44.182',
+  },
+  {
+    id: 'aud-027',
+    ts: '2025-07-10T15:10:04Z',
+    usuarioId: 'usr-001', usuarioNome: 'Gean Moreira', usuarioRole: 'corretor',
+    acao: 'segurado.editar', entidade: 'Segurado', entidadeId: 'seg-001', entidadeDesc: 'Segurado: Stang Distribuidora',
+    detalhes: 'Telefone atualizado: (11) 3344-5566 → (11) 3344-9900',
+    ip: '201.7.44.182',
+  },
+  {
+    id: 'aud-028',
+    ts: '2025-07-10T15:28:50Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'apolice.emitir', entidade: 'Apólice', entidadeId: 'apl-new-1', entidadeDesc: 'Apólice emitida da Cotação #20295',
+    detalhes: 'Apólice #202901 emitida | Vigência: 2025-08-01 → 2026-08-01',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-029',
+    ts: '2025-07-10T15:55:30Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'usuario.desativar', entidade: 'Usuário', entidadeId: 'usr-new-1', entidadeDesc: 'Usuário: Fernanda Costa',
+    detalhes: 'Usuário desativado por solicitação do gestor',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-030',
+    ts: '2025-07-10T16:05:00Z',
+    usuarioId: 'usr-003', usuarioNome: 'Ricardo Fontes', usuarioRole: 'corretor',
+    acao: 'cotacao.aprovar', entidade: 'Cotação', entidadeId: 'cot-004', entidadeDesc: 'Cotação #20302',
+    detalhes: 'Cotação enviada para subscrição',
+    ip: '177.55.12.201',
+  },
+  {
+    id: 'aud-031',
+    ts: '2025-07-10T16:20:44Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'cotacao.aprovar', entidade: 'Cotação', entidadeId: 'cot-004', entidadeDesc: 'Cotação #20302',
+    detalhes: 'Aprovada com agravo de 8% por histórico de sinistros. Prêmio ajustado: R$ 72.144',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-032',
+    ts: '2025-07-10T16:35:22Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'config.editar', entidade: 'Config', entidadeDesc: 'Configuração do sistema',
+    detalhes: 'Limite de sessão alterado: 4h → 8h',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-033',
+    ts: '2025-07-09T09:15:00Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão iniciada',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-034',
+    ts: '2025-07-09T09:30:15Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'sinistro.aprovar', entidade: 'Sinistro', entidadeId: 'sin-003', entidadeDesc: 'Sinistro #202503',
+    detalhes: 'Documentação completa. Aprovado para pagamento. Reserva: R$ 57.000',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-035',
+    ts: '2025-07-09T10:00:00Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'sinistro.pagar', entidade: 'Sinistro', entidadeId: 'sin-003', entidadeDesc: 'Sinistro #202503',
+    detalhes: 'Pagamento autorizado. Valor final: R$ 57.000 (sem desconto de franquia adicional)',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-036',
+    ts: '2025-07-09T10:22:44Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão iniciada',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-037',
+    ts: '2025-07-09T10:40:00Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'produto.editar', entidade: 'Produto', entidadeId: 'prd-002', entidadeDesc: 'Produto: Transportes Carga Geral',
+    detalhes: 'LMI máximo aumentado: R$ 5M → R$ 8M',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-038',
+    ts: '2025-07-09T11:05:33Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'regra.desativar', entidade: 'Regra', entidadeId: 'reg-002', entidadeDesc: 'Regra: Recusa automática CNAE 5211-7',
+    detalhes: 'Regra desativada temporariamente para revisão da lista de CNAEs',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-039',
+    ts: '2025-07-09T11:30:00Z',
+    usuarioId: 'usr-001', usuarioNome: 'Gean Moreira', usuarioRole: 'corretor',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão iniciada',
+    ip: '201.7.44.182',
+  },
+  {
+    id: 'aud-040',
+    ts: '2025-07-09T11:45:22Z',
+    usuarioId: 'usr-001', usuarioNome: 'Gean Moreira', usuarioRole: 'corretor',
+    acao: 'segurado.criar', entidade: 'Segurado', entidadeId: 'seg-new-2', entidadeDesc: 'Segurado: Agro Pampas Ltda',
+    detalhes: 'CNPJ: 55.777.888/0001-99 | Tipo: PJ | CNAE: 0111-3',
+    ip: '201.7.44.182',
+  },
+  {
+    id: 'aud-041',
+    ts: '2025-07-09T12:10:01Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'apolice.cancelar', entidade: 'Apólice', entidadeId: 'apl-003', entidadeDesc: 'Apólice #202803',
+    detalhes: 'Cancelamento solicitado pelo segurado. Motivo: encerramento de atividade',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-042',
+    ts: '2025-07-09T13:00:00Z',
+    usuarioId: 'usr-003', usuarioNome: 'Ricardo Fontes', usuarioRole: 'corretor',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão iniciada',
+    ip: '177.55.12.201',
+  },
+  {
+    id: 'aud-043',
+    ts: '2025-07-09T13:15:44Z',
+    usuarioId: 'usr-003', usuarioNome: 'Ricardo Fontes', usuarioRole: 'corretor',
+    acao: 'cotacao.aprovar', entidade: 'Cotação', entidadeId: 'cot-005', entidadeDesc: 'Cotação #20305',
+    detalhes: 'Cotação enviada para análise de subscrição',
+    ip: '177.55.12.201',
+  },
+  {
+    id: 'aud-044',
+    ts: '2025-07-09T14:00:22Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'usuario.criar', entidade: 'Usuário', entidadeId: 'usr-new-2', entidadeDesc: 'Usuário: Marcos Vieira',
+    detalhes: 'Role: backoffice | Corretora: STG Seguros',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-045',
+    ts: '2025-07-09T14:30:11Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'corretora.editar', entidade: 'Corretora', entidadeId: 'cor-002', entidadeDesc: 'Corretora: Log Brasil',
+    detalhes: 'SUSEP atualizada: 10.1524.09 → 10.1524.11',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-046',
+    ts: '2025-07-08T09:00:00Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão iniciada',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-047',
+    ts: '2025-07-08T09:20:33Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'cotacao.aprovar', entidade: 'Cotação', entidadeId: 'cot-006', entidadeDesc: 'Cotação #20288',
+    detalhes: 'Aprovação sem agravo. Prêmio: R$ 29.800',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-048',
+    ts: '2025-07-08T10:05:00Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'regra.criar', entidade: 'Regra', entidadeId: 'reg-new-2', entidadeDesc: 'Regra: Aprovação supervisor acima de R$500k',
+    detalhes: 'Condição: premioEstimado > 500000 | Ação: exigir_aprovacao_supervisor | Prioridade: 5',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-049',
+    ts: '2025-07-08T10:30:44Z',
+    usuarioId: 'usr-001', usuarioNome: 'Gean Moreira', usuarioRole: 'corretor',
+    acao: 'login', entidade: 'Sistema', entidadeDesc: 'Sessão iniciada',
+    ip: '201.7.44.182',
+  },
+  {
+    id: 'aud-050',
+    ts: '2025-07-08T10:50:02Z',
+    usuarioId: 'usr-001', usuarioNome: 'Gean Moreira', usuarioRole: 'corretor',
+    acao: 'apolice.endosso', entidade: 'Apólice', entidadeId: 'apl-001', entidadeDesc: 'Apólice #202801',
+    detalhes: 'Endosso de inclusão de condutor adicional',
+    ip: '201.7.44.182',
+  },
+  {
+    id: 'aud-051',
+    ts: '2025-07-08T11:15:00Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'produto.cobertura', entidade: 'Produto', entidadeId: 'prd-003', entidadeDesc: 'Produto: Transportes Carga Perigosa',
+    detalhes: 'Cobertura removida: Responsabilidade Ambiental Básica (substituída por versão ampliada)',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-052',
+    ts: '2025-07-08T12:00:00Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'relatorio.exportar', entidade: 'Relatório', entidadeDesc: 'Relatório de Sinistros — Q2 2025',
+    detalhes: 'Filtro: todos os sinistros abertos | Período: Abr-Jun 2025',
+    ip: '200.158.66.90',
+  },
+  {
+    id: 'aud-053',
+    ts: '2025-07-07T15:00:00Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'corretora.desativar', entidade: 'Corretora', entidadeId: 'cor-003', entidadeDesc: 'Corretora: Apex Seguros (Inativa)',
+    detalhes: 'Corretora desativada por inadimplência. Contratos transferidos.',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-054',
+    ts: '2025-07-07T15:30:22Z',
+    usuarioId: 'usr-005', usuarioNome: 'Carlos Mendes', usuarioRole: 'admin',
+    acao: 'usuario.desativar', entidade: 'Usuário', entidadeId: 'usr-old-1', entidadeDesc: 'Usuário: João Apex (Apex Seguros)',
+    detalhes: 'Usuário desativado junto com desativação da corretora',
+    ip: '187.40.201.12',
+  },
+  {
+    id: 'aud-055',
+    ts: '2025-07-07T16:00:00Z',
+    usuarioId: 'usr-004', usuarioNome: 'Ana Lima', usuarioRole: 'backoffice',
+    acao: 'logout', entidade: 'Sistema', entidadeDesc: 'Sessão encerrada',
+    ip: '200.158.66.90',
+  },
+]

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/assets/logo-stg-navy.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal do Corretor · STG Seguros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fontes não-bloqueantes: aparecem quando carregadas, sem travar o render -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    </noscript>
+    <!-- Splash screen: aparece ANTES do React carregar, torna o app percebido como rápido -->
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      body { background: #12244A; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      #splash {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        background: #12244A;
+        transition: opacity 0.3s ease;
+      }
+      #splash.hide { opacity: 0; pointer-events: none; }
+      #splash__logo {
+        width: 160px; height: auto; margin-bottom: 32px;
+        opacity: 0; animation: fadeIn 0.4s ease 0.1s forwards;
+      }
+      #splash__bar-wrap {
+        width: 200px; height: 3px; background: rgba(255,255,255,0.15); border-radius: 999px; overflow: hidden;
+        opacity: 0; animation: fadeIn 0.4s ease 0.3s forwards;
+      }
+      #splash__bar {
+        height: 100%; background: #5F82BE; border-radius: 999px;
+        animation: progress 1.8s ease-in-out infinite;
+      }
+      #splash__label {
+        margin-top: 16px; font-size: 12px; color: rgba(255,255,255,0.45);
+        letter-spacing: 0.08em; text-transform: uppercase;
+        opacity: 0; animation: fadeIn 0.4s ease 0.5s forwards;
+      }
+      @keyframes fadeIn { to { opacity: 1; } }
+      @keyframes progress {
+        0%   { width: 0%;   margin-left: 0%; }
+        50%  { width: 60%;  margin-left: 20%; }
+        100% { width: 0%;   margin-left: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Splash visível imediatamente, antes do React inicializar -->
+    <div id="splash">
+      <img id="splash__logo" src="/assets/logo-stg-white.png" alt="STG Seguros" onerror="this.style.display='none'" />
+      <div id="splash__bar-wrap"><div id="splash__bar"></div></div>
+      <div id="splash__label">Carregando portal…</div>
+    </div>
+
+    <div id="root"></div>
+
+    <!-- Remove o splash após o React montar -->
+    <script>
+      window.__hideSplash = function() {
+        var el = document.getElementById('splash');
+        if (el) { el.classList.add('hide'); setTimeout(function(){ el.remove(); }, 350); }
+      };
+    </script>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
