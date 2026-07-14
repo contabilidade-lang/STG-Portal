@@ -16,7 +16,7 @@ function removeCrossorigin(): Plugin {
 
 export default defineConfig({
   // Caminhos relativos permitem publicar em qualquer repositório do GitHub Pages.
-  base: './',
+  base: '/STG-Portal/',
   plugins: [
     react(),
     tailwindcss(),
